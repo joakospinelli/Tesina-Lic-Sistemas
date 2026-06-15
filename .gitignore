@@ -1,2 +1,2 @@
-testsuite/target/
+testsuite/target/*
 *.jar
