@@ -1,5 +1,3 @@
-# GPT-5.5 Medium
-
 Un objeto Topografía representa la distribución de agua y tierra de una región cuadrada del planeta, la cual está formada por porciones de "agua" y de "tierra".
 
 Una topografía mixta está formada por partes de agua y partes de tierra (4 partes en total). Éstas a su vez podrían descomponerse en 4 más y así siguiendo.

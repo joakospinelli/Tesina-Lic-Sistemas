@@ -17,15 +17,15 @@ public class TopografiaTest {
 
     @Test
     public void testProporcionesLeaf() {
-        assertEquals(0, tierra1.proporcionAgua());
-        assertEquals(1, agua1.proporcionAgua());
+        assertEquals(0, tierra1.getProporcionAgua());
+        assertEquals(1, agua1.getProporcionAgua());
     }
 
     @Test
     public void testProporcionesMixta() {
-        assertEquals(0.5, mixta1.proporcionAgua());
-        assertEquals(0.75, mixta2.proporcionAgua());
-        assertEquals(0.5625, mixta3.proporcionAgua());
+        assertEquals(0.5, mixta1.getProporcionAgua());
+        assertEquals(0.75, mixta2.getProporcionAgua());
+        assertEquals(0.5625, mixta3.getProporcionAgua());
     }
 
     @Test
