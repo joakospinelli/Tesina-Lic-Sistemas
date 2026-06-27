@@ -1,0 +1,1 @@
+Necesito transformar un archivo CSV que tiene las columnas: taskid, task_name, task_duration, task_ ancestor en un modelo de diagrama de Gantt. El diagrama de Gantt conoce la información del csv y también es capaz de calcular el comienzo temprano y tardío. El modelo almacena todas las tareas y puede determinar cuáles se encuentran en el camino crítico. Necesito el código en Java.
