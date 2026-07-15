@@ -1,3 +1,6 @@
+ 
+import java.util.Objects;
+
 public final class Tierra extends Topografia {
     public Tierra() {}
 
@@ -13,7 +16,7 @@ public final class Tierra extends Topografia {
 
     @Override
     public int hashCode() {
-        return 7919; // arbitrary constant
+        return Objects.hash("Tierra");
     }
 
     @Override

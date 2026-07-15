@@ -1,13 +1,24 @@
-public final class Agua implements Topografia {
-    private static final Agua INSTANCE = new Agua();
-    private Agua() {}
-    public static Agua of() {
-        return INSTANCE;
-    }
+ 
+import java.util.Objects;
+
+public final class Agua extends Topografia {
+    public Agua() {}
+
     @Override
     public double proporcionAgua() {
         return 1.0;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Agua;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash("Agua");
+    }
+
     @Override
     public String toString() {
         return "Agua";

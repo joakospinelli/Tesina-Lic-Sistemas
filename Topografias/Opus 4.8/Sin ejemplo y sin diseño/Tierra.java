@@ -2,17 +2,14 @@ package topografia;
 
 /**
  * Topografía formada únicamente por tierra.
- * Su proporción de agua es siempre 0.
+ *
+ * <p>Al ser un {@code record} sin componentes, todas las instancias de {@code Tierra}
+ * son iguales entre sí y distintas de {@link Agua} y de {@link TopografiaMixta}.
  */
-public final class Tierra implements Topografia {
+public record Tierra() implements Topografia {
 
     @Override
     public double proporcionDeAgua() {
         return 0.0;
-    }
-
-    @Override
-    public String toString() {
-        return "Tierra";
     }
 }

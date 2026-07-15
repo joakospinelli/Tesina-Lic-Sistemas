@@ -1,7 +1,17 @@
-public interface Topografia {
+ 
+/**
+ * Representa una topografía (agua, tierra o mixta).
+ * Proporciona la operación para obtener la proporción de agua.
+ */
+public abstract class Topografia {
     /**
-     * Devuelve la proporción de agua de la topografía.
-     * Valor entre 0.0 y 1.0 inclusive.
+     * Retorna la proporción de agua en el rango [0,1].
      */
-    double proporcionAgua();
+    public abstract double proporcionAgua();
+
+    @Override
+    public abstract boolean equals(Object obj);
+
+    @Override
+    public abstract int hashCode();
 }

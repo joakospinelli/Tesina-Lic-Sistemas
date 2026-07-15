@@ -3,34 +3,28 @@ package topografia;
 import java.util.Objects;
 
 /**
- * Topografía compuesta por 4 partes (cuadrantes), cada una de las cuales es a su
- * vez una {@link Topografia} (sólo agua, sólo tierra u otra topografía mixta).
+ * Topografía compuesta por cuatro partes (los cuatro cuadrantes de la región cuadrada),
+ * cada una de las cuales es a su vez una {@link Topografia}.
  *
- * <p>La proporción de agua de una topografía compuesta es la suma de las
- * proporciones de agua de sus 4 componentes dividida por 4, es decir, el
- * promedio. Como cada componente tiene una proporción entre 0 y 1, el promedio
- * también queda garantizado entre 0 y 1.
+ * <p>La proporción de agua es la suma de la proporción de agua de sus cuatro partes
+ * dividida por 4.
+ *
+ * <p>La igualdad es estructural: dos topografías mixtas son iguales sólo si sus cuatro
+ * cuadrantes son, respectivamente, iguales (comparación recursiva generada por el
+ * {@code record}). Esto captura la idea de "misma disposición de sus partes".
  */
-public final class TopografiaMixta implements Topografia {
+public record TopografiaMixta(Topografia noroeste, Topografia noreste,
+                              Topografia sudoeste, Topografia sudeste)
+        implements Topografia {
 
-    private static final int CANTIDAD_DE_PARTES = 4;
+    private static final int PARTES = 4;
 
-    private final Topografia noroeste;
-    private final Topografia noreste;
-    private final Topografia sudoeste;
-    private final Topografia sudeste;
-
-    /**
-     * Crea una topografía mixta a partir de sus 4 cuadrantes.
-     *
-     * @throws NullPointerException si alguno de los cuadrantes es {@code null}.
-     */
-    public TopografiaMixta(Topografia noroeste, Topografia noreste,
-                           Topografia sudoeste, Topografia sudeste) {
-        this.noroeste = Objects.requireNonNull(noroeste, "noroeste no puede ser null");
-        this.noreste = Objects.requireNonNull(noreste, "noreste no puede ser null");
-        this.sudoeste = Objects.requireNonNull(sudoeste, "sudoeste no puede ser null");
-        this.sudeste = Objects.requireNonNull(sudeste, "sudeste no puede ser null");
+    /** Valida que ninguno de los cuatro cuadrantes sea nulo. */
+    public TopografiaMixta {
+        Objects.requireNonNull(noroeste, "El cuadrante noroeste no puede ser nulo");
+        Objects.requireNonNull(noreste, "El cuadrante noreste no puede ser nulo");
+        Objects.requireNonNull(sudoeste, "El cuadrante sudoeste no puede ser nulo");
+        Objects.requireNonNull(sudeste, "El cuadrante sudeste no puede ser nulo");
     }
 
     @Override
@@ -39,11 +33,6 @@ public final class TopografiaMixta implements Topografia {
                 + noreste.proporcionDeAgua()
                 + sudoeste.proporcionDeAgua()
                 + sudeste.proporcionDeAgua();
-        return suma / CANTIDAD_DE_PARTES;
-    }
-
-    @Override
-    public String toString() {
-        return "Mixta(" + noroeste + ", " + noreste + ", " + sudoeste + ", " + sudeste + ")";
+        return suma / PARTES;
     }
 }

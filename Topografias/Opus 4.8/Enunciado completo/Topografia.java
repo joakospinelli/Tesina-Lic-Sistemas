@@ -1,40 +1,42 @@
-package com.evaluacion.llm.poo;
+package topografia;
 
 /**
  * Representa la distribución de agua y tierra de una región cuadrada del planeta.
  *
- * <p>Se modela con el patrón Composite: una topografía puede ser un caso base
- * ({@link Agua} o {@link Tierra}) o una composición de 4 sub-topografías
- * ({@link TopografiaMixta}).</p>
+ * <p>Una topografía puede ser:
+ * <ul>
+ *   <li>{@link Agua}: la región es completamente agua (proporción de agua = 1).</li>
+ *   <li>{@link Tierra}: la región es completamente tierra (proporción de agua = 0).</li>
+ *   <li>{@link Mixta}: la región se descompone en 4 partes (cada una a su vez una
+ *       Topografía), y su proporción de agua es el promedio de las 4 partes.</li>
+ * </ul>
  *
- * <p>La proporción de agua siempre es un valor entre 0 y 1, y la proporción de
- * tierra es su complemento.</p>
+ * <p>Se aplica el patrón Composite: {@code Mixta} es el nodo compuesto y
+ * {@code Agua}/{@code Tierra} son las hojas. Como la estructura es inmutable,
+ * el mismo objeto puede compartirse con seguridad entre varias topografías.
  */
 public abstract class Topografia {
 
     /**
-     * Proporción de agua de esta topografía. Siempre entre 0 y 1.
-     *
-     * @return un valor en el intervalo [0, 1].
+     * @return la proporción de agua de la región, un valor entre 0 y 1 (inclusive).
      */
-    public abstract double proporcionDeAgua();
+    public abstract double proporcionAgua();
 
     /**
-     * Proporción de tierra de esta topografía, definida como el complemento de
-     * la proporción de agua.
-     *
-     * @return un valor en el intervalo [0, 1].
+     * @return la proporción de tierra de la región, un valor entre 0 y 1 (inclusive).
+     *         Es siempre el complemento de la proporción de agua.
      */
-    public double proporcionDeTierra() {
-        return 1.0 - proporcionDeAgua();
+    public double proporcionTierra() {
+        return 1.0 - proporcionAgua();
     }
 
     /**
      * Dos topografías son iguales si tienen exactamente la misma composición:
-     * mismo tipo y, en el caso de las mixtas, misma disposición de sus partes.
+     * las hojas coinciden en tipo (agua/tierra) y las mixtas coinciden además en
+     * la disposición de sus 4 partes.
      */
     @Override
-    public abstract boolean equals(Object otra);
+    public abstract boolean equals(Object obj);
 
     @Override
     public abstract int hashCode();
