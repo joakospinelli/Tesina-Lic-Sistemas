@@ -1,3 +1,6 @@
-public interface Principal {
-    int getPrecio();
+public class Principal extends Ingrediente {
+
+    public Principal(String nombre, int precio) {
+        super(nombre, precio);
+    }
 }

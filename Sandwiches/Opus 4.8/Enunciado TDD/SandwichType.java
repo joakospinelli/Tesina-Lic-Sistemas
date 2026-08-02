@@ -1,6 +1,6 @@
-package sandwich;
+package sandwicheria;
 
-/** Recetas predefinidas que el {@link Director} sabe construir. */
+/** Tipos de sándwich que el {@link Director} sabe preparar. */
 public enum SandwichType {
     CLASICO,
     VEGETARIANO,

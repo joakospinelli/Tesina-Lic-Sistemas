@@ -1,21 +1,27 @@
 public class SandwichBuilder extends Sandwich {
-    public SandwichBuilder conPan(Ingrediente pan) {
+
+    public SandwichBuilder() {
+        super();
+    }
+
+    public SandwichBuilder conPan(Pan pan) {
         this.pan = pan;
         return this;
     }
 
-    public SandwichBuilder conAderezo(Ingrediente aderezo) {
+    public SandwichBuilder conAderezo(Aderezo aderezo) {
         this.aderezo = aderezo;
         return this;
     }
 
-    public SandwichBuilder conPrincipal(Ingrediente principal) {
+    public SandwichBuilder conPrincipal(Principal principal) {
         this.principal = principal;
         return this;
     }
 
-    public SandwichBuilder conAdicional(Ingrediente adicional) {
+    public SandwichBuilder conAdicional(Adicional adicional) {
         this.adicional = adicional;
         return this;
     }
 }
+

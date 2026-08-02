@@ -4,33 +4,24 @@ public class SandwichBuilder extends Sandwich {
         super();
     }
 
-    public SandwichBuilder conPan(Ingrediente pan) {
+    public SandwichBuilder conPan(Pan pan) {
         this.pan = pan;
         return this;
     }
 
-    public SandwichBuilder conAderezo(Ingrediente aderezo) {
+    public SandwichBuilder conAderezo(Aderezo aderezo) {
         this.aderezo = aderezo;
         return this;
     }
 
-    public SandwichBuilder conPrincipal(Ingrediente principal) {
+    public SandwichBuilder conPrincipal(Principal principal) {
         this.principal = principal;
         return this;
     }
 
-    public SandwichBuilder conAdicional(Ingrediente adicional) {
-        this.adicional = adicional;
+    public SandwichBuilder conAdicional(Adicional adicional) {
+        if (adicional != null) this.adicionales.add(adicional);
         return this;
     }
-
-    public Sandwich build() {
-        // As builder extends Sandwich, we can return this or a copy.
-        Sandwich s = new Sandwich();
-        s.pan = this.pan;
-        s.aderezo = this.aderezo;
-        s.principal = this.principal;
-        s.adicional = this.adicional;
-        return s;
-    }
 }
+
