@@ -1,71 +1,73 @@
-# Planificación de Proyectos – Método del Camino Crítico (CPM)
+# Ejercicio: Planificación de proyectos con el Método de la Ruta Crítica (CPM)
 
-## Enunciado
+## Contexto
 
-Se desea modelar la planificación de un proyecto compuesto por **tareas**. Cada
-tarea tiene un **nombre**, una **duración** y puede **depender** de otras tareas
-(sus predecesoras): una tarea no puede comenzar hasta que todas sus predecesoras
-hayan finalizado.
+Se desea modelar la planificación de un proyecto compuesto por **tareas**
+relacionadas mediante **dependencias**. Sobre ese modelo hay que aplicar el
+**Método de la Ruta Crítica** (*Critical Path Method*, CPM) para determinar
+en qué momento puede empezar cada tarea y cuáles de ellas forman la ruta
+crítica del proyecto (aquellas que, si se retrasan, retrasan todo el proyecto).
 
-A partir de este modelo se pide implementar el **Método del Camino Crítico
-(CPM, *Critical Path Method*)**, que permite calcular los tiempos de comienzo de
-cada tarea y determinar qué tareas son críticas para la duración total del
-proyecto.
+El enunciado se deduce a partir del archivo de pruebas `ProyectoTest.java`, que
+define el comportamiento esperado de las clases a implementar.
 
-Se deben implementar dos clases:
+## Conceptos
 
-### Clase `Tarea`
+Cada tarea tiene una **duración** y un conjunto de **predecesoras**
+(dependencias): tareas que deben terminar antes de que ella pueda comenzar.
 
-- Se construye con un nombre y una duración: `new Tarea("A", 3)`.
-- Permite registrar dependencias con `addDependencia(Tarea predecesora)`.
-- Expone:
-  - `getES()` → **Early Start** (inicio más temprano).
-  - `getLS()` → **Late Start** (inicio más tardío).
-  - getters de nombre, duración y dependencias.
-- Dos tareas se consideran **iguales** si tienen el mismo nombre y la misma
-  duración (necesario para comparar listas de tareas en los tests).
+- **ES (Early Start / inicio más temprano):** momento más temprano en que una
+  tarea puede comenzar.
+  - Si no tiene predecesoras: `ES = 0`.
+  - En caso contrario: `ES(t) = máx( ES(p) + duración(p) )` para toda
+    predecesora `p`.
+- **Duración total del proyecto:** el máximo de `ES(t) + duración(t)` entre
+  todas las tareas.
+- **LS (Late Start / inicio más tardío):** momento más tardío en que la tarea
+  puede comenzar sin retrasar el proyecto.
+  - `LF(t)` (fin más tardío) `= mín( LS(s) )` para toda sucesora `s`; si la
+    tarea no tiene sucesoras, `LF(t) =` duración total del proyecto.
+  - `LS(t) = LF(t) - duración(t)`.
+- **Holgura:** `LS - ES`. Una tarea con holgura `0` es **crítica**.
+- **Ruta crítica:** la secuencia de tareas con holgura `0`, ordenadas por su
+  ES. Determina la duración mínima del proyecto.
 
-### Clase `Proyecto`
+## Clases a implementar
 
-- Se construye con la lista de tareas que lo componen:
-  `new Proyecto(List.of(a, b, c))`.
-- Al construirse, calcula automáticamente el ES y el LS de cada tarea.
-- Expone:
-  - `getTareas()` → la lista de tareas del proyecto.
-  - `getRutaCritica()` → la lista de tareas críticas (sin holgura).
-  - `cargarCSV(String csv)` (método estático) → construye un `Proyecto` a partir
-    de un CSV.
+### `Tarea`
 
-## Definiciones del CPM
+Representa una actividad del proyecto.
 
-Sea una tarea con duración `d`, predecesoras (dependencias) y sucesoras.
+- Constructor: `Tarea(String nombre, int duracion)`.
+- `void addDependencia(Tarea predecesora)`: agrega una tarea predecesora.
+- `List<Tarea> getDependencias()`: devuelve sus predecesoras.
+- `String getNombre()`, `int getDuracion()`.
+- `int getES()`, `int getLS()`: valores calculados por el proyecto.
+- Igualdad: dos tareas son iguales si comparten **nombre y duración** (esto
+  permite comparar tareas cargadas desde CSV contra tareas creadas a mano).
 
-**Pasada hacia adelante (cálculo del ES):**
+### `Proyecto`
 
-- `ES = 0` si la tarea no tiene predecesoras.
-- `ES = máximo( EF de cada predecesora )` en caso contrario.
-- `EF` (Early Finish) `= ES + duración`.
+Representa un conjunto de tareas y ejecuta el algoritmo CPM.
 
-Cuando una tarea tiene **varias predecesoras**, su inicio temprano es el mayor de
-los fines tempranos de todas ellas (debe esperar a la más lenta).
+- Constructor: `Proyecto(List<Tarea> tareas)`. Al construirse debe:
+  1. Validar que el grafo de dependencias **no tenga ciclos**; si lo tiene,
+     lanzar `DependenciaCiclicaException`.
+  2. Calcular el `ES` de cada tarea (pasada hacia adelante).
+  3. Calcular el `LS` de cada tarea (pasada hacia atrás).
+- `List<Tarea> getTareas()`: las tareas del proyecto, en orden de inserción.
+- `List<Tarea> getRutaCritica()`: las tareas críticas (holgura 0) ordenadas
+  por ES.
+- `static Proyecto cargarCSV(String csv)`: construye un proyecto desde un CSV.
 
-**Pasada hacia atrás (cálculo del LS):**
+### `DependenciaCiclicaException`
 
-- Duración del proyecto `= máximo( EF de todas las tareas )`.
-- `LF` (Late Finish) `= duración del proyecto` si la tarea no tiene sucesoras.
-- `LF = mínimo( LS de cada sucesora )` en caso contrario.
-- `LS = LF − duración`.
-
-**Ruta crítica:**
-
-- Una tarea es **crítica** cuando no tiene holgura, es decir `ES == LS`.
-- La **ruta crítica** es el conjunto de tareas críticas; cualquier retraso en
-  ellas retrasa todo el proyecto.
+Excepción (no comprobada) que se lanza cuando el grafo de dependencias
+contiene un ciclo y, por lo tanto, no admite un orden de ejecución válido.
 
 ## Formato CSV
 
-El método `Proyecto.cargarCSV` recibe un texto con la cabecera y una fila por
-tarea:
+El método `Proyecto.cargarCSV` recibe un texto con la siguiente estructura:
 
 ```
 taskid,task_name,task_duration,task_ancestor
@@ -74,69 +76,71 @@ taskid,task_name,task_duration,task_ancestor
 3,C,6,2
 ```
 
-- `taskid`: identificador de la tarea.
-- `task_name`: nombre.
-- `task_duration`: duración.
-- `task_ancestor`: id de la tarea predecesora (vacío si no tiene). Se admiten
-  varias predecesoras separadas por espacios.
+- Columnas: identificador de la tarea, nombre, duración y ancestro
+  (predecesora). La columna `task_ancestor` puede estar vacía.
+- El orden de las tareas resultante respeta el orden de aparición por `taskid`.
 
-## Casos de prueba
+**Requisito del proxy de predecesora:** una fila puede referenciar como
+ancestro a una tarea que todavía no fue leída (aparece más abajo en el CSV).
+En ese caso el parser debe crear un *proxy* (una tarea temporal) para ese
+ancestro y, al procesar la fila real de esa tarea, **resolver** el proxy
+completando su nombre y duración —manteniendo la misma referencia, de modo que
+la dependencia ya registrada apunte a la tarea real.
 
-El ejercicio se valida con los siguientes proyectos.
+## Ejemplos derivados de los tests
 
-### Proyecto 1: cadena lineal `A → B → C`
+### Grafo base
 
-| Tarea | Duración | Depende de | ES | LS |
-|-------|----------|------------|----|----|
-| A     | 3        | —          | 0  | 0  |
-| B     | 2        | A          | 3  | 3  |
-| C     | 6        | B          | 5  | 5  |
+```
+a(3) -> b(2) -> c(6)
+d(3) \
+       -> f(1)
+e(4) /
+```
 
-Duración total: 11. Ruta crítica: `[A, B, C]` (toda la cadena es crítica).
+- `ES(a)=0`, `ES(b)=3`, `ES(c)=5`.
+- `f` tiene dos predecesoras: `ES(f) = máx(0+3, 0+4) = 4`.
+- Para el proyecto `p2 = {d, e, f}`: `LS(e)=0`, `LS(d)=1`, `LS(f)=4`.
 
-### Proyecto 2: convergencia `D, E → F`
+### Topología compleja con *join* en G
 
-| Tarea | Duración | Depende de | ES | LS |
-|-------|----------|------------|----|----|
-| D     | 3        | —          | 0  | 1  |
-| E     | 4        | —          | 0  | 0  |
-| F     | 1        | D, E       | 4  | 4  |
+Se unen ambas ramas en una tarea final `g(2)` que depende de `c` y de `f`:
 
-Duración total: 5. La tarea `F` tiene dos predecesoras, por lo que su ES es el
-máximo de los fines de `D` (3) y `E` (4) → 4. La tarea `D` tiene 1 unidad de
-holgura (`ES=0`, `LS=1`), mientras que `E` y `F` son críticas.
+```
+a(3) -> b(2) -> c(6) \
+                       -> g(2)
+d(3) \                /
+       -> f(1) ------/
+e(4) /
+```
 
-Ruta crítica: `[E, F]`.
+- `ES(g) = máx(ES(c)+6, ES(f)+1) = máx(11, 5) = 11`.
+- Duración total `= 11 + 2 = 13`.
+- Ruta crítica: `a -> b -> c -> g` (holgura 0).
+- La rama `d/e/f` **no** es crítica: tiene holgura (`LS(f) > ES(f)`).
 
-### Carga desde CSV
+### Dependencia cíclica
 
-Cargar el CSV de ejemplo (cadena `A → B → C`) debe reconstruir el Proyecto 1,
-con sus mismas tareas, ruta crítica y valores de ES/LS.
+Si a las tareas `a -> b -> c` se les agrega `a` dependiendo de `c`, se cierra
+el ciclo `a -> b -> c -> a`. Construir el `Proyecto` debe lanzar
+`DependenciaCiclicaException`.
 
-## Notas sobre el archivo de test original
+## Cómo ejecutar los tests
 
-El `Test.java` provisto no compilaba; para poder ejecutarlo se aplicaron las
-siguientes correcciones (sin alterar la intención del ejercicio):
-
-1. Se agregó `import java.util.List;`.
-2. Las sentencias `addDependencia(...)` estaban escritas directamente en el
-   cuerpo de la clase (algo no permitido en Java); se movieron a un bloque de
-   inicialización de instancia `{ ... }`.
-3. En `testRutaCritica` se usaba una variable inexistente `rutaCritica` y el
-   proyecto `p1`; se corrigió para comparar contra la variable `criticas`
-   obtenida de `p2`, que es la que produce la ruta esperada `[E, F]`.
-4. La clase se renombró de `Test` a `ProyectoTest`, ya que tener una clase
-   llamada `Test` en el mismo archivo que `import org.junit.jupiter.api.Test`
-   genera un conflicto de nombres.
-
-## Cómo ejecutar
-
-Con JDK 17 y el jar de JUnit en `lib/`:
+El proyecto usa **JUnit 5** y está en el paquete por defecto. Con JDK 21 y el
+jar *junit-platform-console-standalone*:
 
 ```powershell
-# Compilar
-javac -cp "lib\junit-platform-console-standalone-1.10.2.jar" -d out Tarea.java Proyecto.java ProyectoTest.java
+# Descargar JUnit (una sola vez)
+Invoke-WebRequest `
+  -Uri "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.3/junit-platform-console-standalone-1.11.3.jar" `
+  -OutFile junit.jar
 
-# Ejecutar los tests
-java -jar "lib\junit-platform-console-standalone-1.10.2.jar" execute -cp out --select-class ProyectoTest --details=tree
+# Compilar
+javac -cp junit.jar -d out Tarea.java DependenciaCiclicaException.java Proyecto.java ProyectoTest.java
+
+# Ejecutar
+java -jar junit.jar execute -cp out --scan-classpath
 ```
+
+Resultado esperado: **8 tests, 8 correctos, 0 fallidos**.

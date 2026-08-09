@@ -3,16 +3,21 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Representa una tarea de un proyecto dentro del Metodo del Camino Critico (CPM).
+ * Representa una actividad del proyecto con una duracion y un conjunto de
+ * tareas predecesoras (dependencias).
  *
- * Cada tarea tiene un nombre, una duracion y una lista de tareas predecesoras
- * (dependencias). Los valores de ES (Early Start) y LS (Late Start) son
- * calculados por la clase {@link Proyecto} al construirse.
+ * Los valores ES (inicio mas temprano) y LS (inicio mas tardio) son calculados
+ * por la clase {@link Proyecto} al aplicar el Metodo de la Ruta Critica.
+ *
+ * El nombre y la duracion son mutables para permitir la resolucion de "proxies"
+ * durante la carga desde CSV: una tarea puede ser referenciada como ancestro
+ * antes de ser definida, creandose una tarea temporal que luego se completa
+ * manteniendo la misma referencia.
  */
 public class Tarea {
 
-    private final String nombre;
-    private final int duracion;
+    private String nombre;
+    private int duracion;
     private final List<Tarea> dependencias = new ArrayList<>();
 
     private int es;
@@ -23,9 +28,12 @@ public class Tarea {
         this.duracion = duracion;
     }
 
-    /** Registra una tarea predecesora: esta tarea no puede comenzar hasta que la predecesora finalice. */
     public void addDependencia(Tarea predecesora) {
         dependencias.add(predecesora);
+    }
+
+    public List<Tarea> getDependencias() {
+        return dependencias;
     }
 
     public String getNombre() {
@@ -36,18 +44,20 @@ public class Tarea {
         return duracion;
     }
 
-    public List<Tarea> getDependencias() {
-        return dependencias;
-    }
-
-    /** Early Start: inicio mas temprano posible de la tarea. */
     public int getES() {
         return es;
     }
 
-    /** Late Start: inicio mas tardio posible sin retrasar el proyecto. */
     public int getLS() {
         return ls;
+    }
+
+    void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    void setDuracion(int duracion) {
+        this.duracion = duracion;
     }
 
     void setES(int es) {
@@ -58,7 +68,10 @@ public class Tarea {
         this.ls = ls;
     }
 
-    /** Dos tareas son iguales si comparten nombre y duracion. */
+    /**
+     * Dos tareas son iguales si comparten nombre y duracion. Esto permite
+     * comparar tareas cargadas desde CSV contra tareas creadas a mano.
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -67,8 +80,8 @@ public class Tarea {
         if (!(o instanceof Tarea)) {
             return false;
         }
-        Tarea otra = (Tarea) o;
-        return duracion == otra.duracion && Objects.equals(nombre, otra.nombre);
+        Tarea other = (Tarea) o;
+        return duracion == other.duracion && Objects.equals(nombre, other.nombre);
     }
 
     @Override
@@ -78,6 +91,6 @@ public class Tarea {
 
     @Override
     public String toString() {
-        return nombre + "(d=" + duracion + ", ES=" + es + ", LS=" + ls + ")";
+        return nombre + "(" + duracion + ")";
     }
 }

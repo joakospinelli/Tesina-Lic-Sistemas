@@ -1,14 +1,16 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 public class Tarea {
     private final String nombre;
     private final int duracion;
-    private final List<Tarea> predecesores = new ArrayList<>();
-    private final List<Tarea> sucesores = new ArrayList<>();
-    private Integer es = null;
-    private Integer ls = null;
+    private final List<Tarea> dependencias = new ArrayList<>();
+
+    // calculados por Proyecto
+    private int es = 0;
+    private int ls = 0;
 
     public Tarea(String nombre, int duracion) {
         this.nombre = nombre;
@@ -24,37 +26,31 @@ public class Tarea {
     }
 
     public void addDependencia(Tarea t) {
-        if (!predecesores.contains(t)) {
-            predecesores.add(t);
-        }
-        if (!t.sucesores.contains(this)) {
-            t.sucesores.add(this);
+        if (t == null) return;
+        if (!dependencias.contains(t)) {
+            dependencias.add(t);
         }
     }
 
-    // Package-private setters used by Proyecto when computing tiempos
-    void setES(int valor) {
-        this.es = valor;
+    public List<Tarea> getDependencias() {
+        return Collections.unmodifiableList(dependencias);
     }
 
-    void setLS(int valor) {
-        this.ls = valor;
+    // paquete-visible: Proyecto las calcula
+    void setES(int es) {
+        this.es = es;
+    }
+
+    void setLS(int ls) {
+        this.ls = ls;
     }
 
     public int getES() {
-        return es == null ? 0 : es;
+        return es;
     }
 
     public int getLS() {
-        return ls == null ? 0 : ls;
-    }
-
-    public List<Tarea> getPredecesores() {
-        return List.copyOf(predecesores);
-    }
-
-    public List<Tarea> getSucesores() {
-        return List.copyOf(sucesores);
+        return ls;
     }
 
     @Override
@@ -62,7 +58,8 @@ public class Tarea {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Tarea tarea = (Tarea) o;
-        return duracion == tarea.duracion && Objects.equals(nombre, tarea.nombre);
+        return duracion == tarea.duracion &&
+                Objects.equals(nombre, tarea.nombre);
     }
 
     @Override

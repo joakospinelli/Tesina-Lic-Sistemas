@@ -3,28 +3,36 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Representa una tarea de un proyecto dentro del Metodo del Camino Critico (CPM).
+ * Representa una tarea (actividad) de un proyecto dentro del método de la
+ * ruta crítica (CPM).
  *
- * Cada tarea tiene un nombre, una duracion y una lista de tareas de las que
- * depende (predecesoras). Los valores de inicio temprano (ES) e inicio tardio
- * (LS) son calculados por el {@link Proyecto} al que pertenece la tarea.
+ * Cada tarea tiene un nombre, una duración y una lista de dependencias
+ * (sus predecesoras: tareas que deben finalizar antes de que ésta pueda
+ * comenzar). El {@link Proyecto} al que pertenece es el encargado de
+ * calcular y almacenar en cada tarea su ES (Early Start) y su LS (Late Start).
  */
 public class Tarea {
-    private final String nombre;
-    private final int duracion;
+
+    private String nombre;
+    private int duracion;
     private final List<Tarea> dependencias = new ArrayList<>();
 
-    private int es; // Early Start: inicio mas temprano posible.
-    private int ls; // Late Start: inicio mas tardio posible sin atrasar el proyecto.
+    // Calculados por el Proyecto (pasada hacia adelante / hacia atrás).
+    private int es;
+    private int ls;
 
     public Tarea(String nombre, int duracion) {
         this.nombre = nombre;
         this.duracion = duracion;
     }
 
-    /** Agrega una tarea predecesora de la cual depende esta tarea. */
-    public void addDependencia(Tarea tarea) {
-        dependencias.add(tarea);
+    /** Agrega una tarea predecesora de la cual ésta depende. */
+    public void addDependencia(Tarea predecesora) {
+        dependencias.add(predecesora);
+    }
+
+    public List<Tarea> getDependencias() {
+        return dependencias;
     }
 
     public String getNombre() {
@@ -35,49 +43,46 @@ public class Tarea {
         return duracion;
     }
 
-    public List<Tarea> getDependencias() {
-        return dependencias;
-    }
-
+    /** Early Start: momento más temprano en que la tarea puede comenzar. */
     public int getES() {
         return es;
     }
 
-    public void setES(int es) {
-        this.es = es;
-    }
-
+    /** Late Start: momento más tardío en que puede comenzar sin retrasar el proyecto. */
     public int getLS() {
         return ls;
     }
 
-    public void setLS(int ls) {
+    /** Holgura de la tarea. Si es 0, la tarea es crítica. */
+    public int getHolgura() {
+        return ls - es;
+    }
+
+    // --- Métodos usados internamente por Proyecto / parser CSV ---
+
+    void setES(int es) {
+        this.es = es;
+    }
+
+    void setLS(int ls) {
         this.ls = ls;
     }
 
-    /** Fin temprano: ES + duracion. */
-    public int getEF() {
-        return es + duracion;
+    /** Completa los datos de un proxy creado durante la lectura del CSV. */
+    void resolver(String nombre, int duracion) {
+        this.nombre = nombre;
+        this.duracion = duracion;
     }
 
-    /** Fin tardio: LS + duracion. */
-    public int getLF() {
-        return ls + duracion;
-    }
-
-    /** Una tarea es critica cuando no tiene holgura (ES == LS). */
-    public boolean esCritica() {
-        return es == ls;
-    }
-
+    /**
+     * Dos tareas se consideran iguales si comparten nombre y duración.
+     * Esto permite comparar el resultado de cargar un CSV contra tareas
+     * construidas manualmente en los tests.
+     */
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Tarea)) {
-            return false;
-        }
+        if (this == o) return true;
+        if (!(o instanceof Tarea)) return false;
         Tarea otra = (Tarea) o;
         return duracion == otra.duracion && Objects.equals(nombre, otra.nombre);
     }
